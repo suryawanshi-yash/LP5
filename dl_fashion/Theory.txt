@@ -1,0 +1,714 @@
+# Convolutional Neural Network (CNN) using Fashion MNIST Dataset
+
+The uploaded notebook implements a **Convolutional Neural Network (CNN)** classifier using the Fashion MNIST dataset to classify clothing images into categories such as shoes, shirts, bags, dresses, etc. 
+
+---
+
+# 1. What is CNN?
+
+CNN stands for **Convolutional Neural Network**.
+
+It is a deep learning algorithm specially designed for:
+
+* image classification
+* object detection
+* pattern recognition
+* computer vision tasks
+
+CNN automatically learns:
+
+* edges
+* textures
+* shapes
+* patterns
+
+from images.
+
+---
+
+# 2. What is Fashion MNIST Dataset?
+
+Fashion MNIST is a dataset of clothing images.
+
+Each image:
+
+```text id="t1"
+28 × 28 grayscale image
+```
+
+There are 10 classes.
+
+| Label | Category    |
+| ----- | ----------- |
+| 0     | T-shirt/top |
+| 1     | Trouser     |
+| 2     | Pullover    |
+| 3     | Dress       |
+| 4     | Coat        |
+| 5     | Sandal      |
+| 6     | Shirt       |
+| 7     | Sneaker     |
+| 8     | Bag         |
+| 9     | Ankle boot  |
+
+Dataset contains:
+
+```text id="t2"
+60,000 training images
+10,000 testing images
+```
+
+---
+
+# 3. CNN Architecture Used
+
+```text id="t3"
+Input Image (28×28×1)
+        ↓
+Convolution Layer
+        ↓
+ReLU Activation
+        ↓
+Max Pooling Layer
+        ↓
+Flatten Layer
+        ↓
+Dense Layer
+        ↓
+Output Layer (10 Classes)
+```
+
+---
+
+# 4. Step-by-Step Code Explanation
+
+---
+
+# Step 1: Import Libraries
+
+```python
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import tensorflow as tf
+```
+
+Used for:
+
+* numerical operations
+* plotting images
+* deep learning
+
+---
+
+# Step 2: Import CNN Layers
+
+```python
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.layers import Conv2D
+from tensorflow.keras.layers import MaxPooling2D
+from tensorflow.keras.layers import Flatten
+```
+
+---
+
+# Layer Purpose
+
+| Layer        | Purpose                  |
+| ------------ | ------------------------ |
+| Conv2D       | feature extraction       |
+| MaxPooling2D | reduce image size        |
+| Flatten      | convert matrix to vector |
+| Dense        | classification           |
+
+---
+
+# Step 3: Load Fashion MNIST Dataset
+
+```python
+from tensorflow.keras.datasets import fashion_mnist
+
+(X_train, y_train), (X_test, y_test) = fashion_mnist.load_data()
+```
+
+Dataset is directly available in TensorFlow. 
+
+---
+
+# Step 4: Check Dataset Shape
+
+```python
+print(X_train.shape)
+print(X_test.shape)
+```
+
+Output:
+
+```text id="t4"
+(60000, 28, 28)
+(10000, 28, 28)
+```
+
+Explanation:
+
+* 60,000 training images
+* 10,000 testing images
+* each image size = 28×28
+
+---
+
+# Step 5: Display Image
+
+```python
+plt.imshow(X_train[0])
+plt.show()
+```
+
+Displays first clothing image from dataset. 
+
+---
+
+# 5. Image Normalization
+
+Pixel values range:
+
+```text id="t5"
+0 to 255
+```
+
+Normalize images:
+
+```python
+X_train = X_train / 255.0
+X_test = X_test / 255.0
+```
+
+Normalization formula:
+
+x_{normalized} = \frac{x}{255}
+
+Benefits:
+
+* faster training
+* better accuracy
+* stable learning
+
+---
+
+# 6. Reshape Images
+
+CNN expects 4D input:
+
+```python
+X_train = X_train.reshape(60000,28,28,1)
+X_test = X_test.reshape(10000,28,28,1)
+```
+
+Meaning:
+
+```text id="t6"
+(samples, height, width, channels)
+```
+
+Since grayscale image:
+
+```text id="t7"
+channels = 1
+```
+
+---
+
+# 7. Build CNN Model
+
+```python
+model = Sequential()
+```
+
+Creates neural network.
+
+---
+
+# Step 8: Add Convolution Layer
+
+```python
+model.add(
+    Conv2D(
+        32,
+        (3,3),
+        activation='relu',
+        input_shape=(28,28,1)
+    )
+)
+```
+
+---
+
+# What is Convolution?
+
+Convolution extracts important features from image.
+
+Examples:
+
+* edges
+* corners
+* textures
+* patterns
+
+---
+
+# Convolution Formula
+
+(I*K)(x,y)=\sum_m\sum_n I(m,n)K(x-m,y-n)
+
+Where:
+
+* (I) = input image
+* (K) = filter/kernel
+
+---
+
+# Explanation of Parameters
+
+| Parameter   | Meaning             |
+| ----------- | ------------------- |
+| 32          | number of filters   |
+| (3,3)       | filter size         |
+| relu        | activation function |
+| input_shape | image dimensions    |
+
+---
+
+# 8. ReLU Activation Function
+
+Used after convolution.
+
+Formula:
+
+f(x)=\max(0,x)
+
+Advantages:
+
+* removes negative values
+* improves learning
+* avoids vanishing gradient
+
+---
+
+# 9. Max Pooling Layer
+
+```python
+model.add(
+    MaxPooling2D(pool_size=(2,2))
+)
+```
+
+Purpose:
+
+* reduce image dimensions
+* reduce computation
+* keep important features
+
+---
+
+# Example
+
+```text id="t8"
+4×4 image → 2×2 image
+```
+
+Pooling selects maximum value.
+
+---
+
+# 10. Flatten Layer
+
+```python
+model.add(
+    Flatten()
+)
+```
+
+Converts 2D feature maps into 1D vector.
+
+Example:
+
+```text id="t9"
+28×28 matrix → long vector
+```
+
+---
+
+# 11. Dense Hidden Layer
+
+```python
+model.add(
+    Dense(
+        128,
+        activation='relu'
+    )
+)
+```
+
+Dense layer learns complex patterns.
+
+---
+
+# 12. Output Layer
+
+```python
+model.add(
+    Dense(
+        10,
+        activation='softmax'
+    )
+)
+```
+
+Why 10 neurons?
+
+Because dataset has:
+
+```text id="t10"
+10 clothing categories
+```
+
+---
+
+# 13. Softmax Activation
+
+Softmax converts outputs into probabilities.
+
+Formula:
+
+P(y_i)=\frac{e^{z_i}}{\sum_{j=1}^{n} e^{z_j}}
+
+Example:
+
+```text id="t11"
+Bag → 0.90
+Shirt → 0.05
+Sandal → 0.03
+```
+
+Prediction = Bag
+
+---
+
+# 14. Compile Model
+
+```python
+model.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+```
+
+---
+
+# Explanation
+
+| Parameter                       | Meaning            |
+| ------------------------------- | ------------------ |
+| adam                            | optimizer          |
+| sparse_categorical_crossentropy | multiclass loss    |
+| accuracy                        | performance metric |
+
+---
+
+# 15. Train CNN Model
+
+```python
+model.fit(
+    X_train,
+    y_train,
+    epochs=5
+)
+```
+
+Training output showed increasing accuracy. 
+
+Example:
+
+```text id="t12"
+Epoch 1 Accuracy → 86%
+Epoch 5 Accuracy → 94%
+```
+
+---
+
+# 16. Evaluate Model
+
+```python
+loss, accuracy = model.evaluate(X_test,y_test)
+
+print("Accuracy",accuracy)
+```
+
+Test Accuracy achieved:
+
+```text id="t13"
+Accuracy ≈ 91%
+```
+
+
+
+---
+
+# 17. Make Predictions
+
+```python
+prediction = model.predict(X_test)
+```
+
+Returns probability array.
+
+---
+
+# 18. Get Predicted Class
+
+```python
+predicted_class = np.argmax(prediction[0])
+print(predicted_class)
+```
+
+Example output:
+
+```text id="t14"
+9
+```
+
+Meaning:
+
+```text id="t15"
+Ankle boot
+```
+
+---
+
+# 19. Class Labels
+
+```python
+class_names = [
+    'T-shirt/top',
+    'Trouser',
+    'Pullover',
+    'Dress',
+    'Coat',
+    'Sandal',
+    'Shirt',
+    'Sneaker',
+    'Bag',
+    'Ankle boot'
+]
+```
+
+---
+
+# 20. Print Clothing Name
+
+```python
+print(class_names[predicted_class])
+```
+
+Output:
+
+```text id="t16"
+Ankle boot
+```
+
+
+
+---
+
+# 21. Complete CNN Code
+
+```python
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import tensorflow as tf
+
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.layers import Conv2D
+from tensorflow.keras.layers import MaxPooling2D
+from tensorflow.keras.layers import Flatten
+
+# Load dataset
+from tensorflow.keras.datasets import fashion_mnist
+
+(X_train, y_train), (X_test, y_test) = fashion_mnist.load_data()
+
+# Display shape
+print(X_train.shape)
+print(X_test.shape)
+
+# Display image
+plt.imshow(X_train[0])
+plt.show()
+
+# Normalize images
+X_train = X_train / 255.0
+X_test = X_test / 255.0
+
+# Reshape dataset
+X_train = X_train.reshape(60000,28,28,1)
+X_test = X_test.reshape(10000,28,28,1)
+
+# Build CNN model
+model = Sequential()
+
+# Convolution layer
+model.add(
+    Conv2D(
+        32,
+        (3,3),
+        activation='relu',
+        input_shape=(28,28,1)
+    )
+)
+
+# Max pooling
+model.add(
+    MaxPooling2D(pool_size=(2,2))
+)
+
+# Flatten layer
+model.add(
+    Flatten()
+)
+
+# Dense layer
+model.add(
+    Dense(
+        128,
+        activation='relu'
+    )
+)
+
+# Output layer
+model.add(
+    Dense(
+        10,
+        activation='softmax'
+    )
+)
+
+# Compile model
+model.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# Train model
+model.fit(
+    X_train,
+    y_train,
+    epochs=5
+)
+
+# Evaluate model
+loss, accuracy = model.evaluate(X_test,y_test)
+
+print("Accuracy",accuracy)
+
+# Prediction
+prediction = model.predict(X_test)
+
+predicted_class = np.argmax(prediction[0])
+
+print(predicted_class)
+
+# Class labels
+class_names = [
+    'T-shirt/top',
+    'Trouser',
+    'Pullover',
+    'Dress',
+    'Coat',
+    'Sandal',
+    'Shirt',
+    'Sneaker',
+    'Bag',
+    'Ankle boot'
+]
+
+print(class_names[predicted_class])
+```
+
+---
+
+# 22. Why CNN is Better for Images?
+
+Traditional neural networks:
+
+* ignore spatial structure
+
+CNN:
+
+* preserves image structure
+* learns features automatically
+* better image accuracy
+
+---
+
+# 23. Advantages of CNN
+
+1. Automatic feature extraction
+2. High accuracy
+3. Good for image tasks
+4. Fewer parameters than normal ANN
+5. Translation invariant
+
+---
+
+# 24. Important Viva Questions
+
+---
+
+## Q1. Why use CNN for images?
+
+CNN automatically extracts image features.
+
+---
+
+## Q2. What is convolution?
+
+Operation that extracts important image patterns.
+
+---
+
+## Q3. Why use MaxPooling?
+
+To reduce image dimensions and computation.
+
+---
+
+## Q4. Why Flatten layer?
+
+To convert feature maps into vector form.
+
+---
+
+## Q5. Why Softmax in output layer?
+
+Because there are multiple classes.
+
+---
+
+## Q6. What is Fashion MNIST?
+
+Dataset of clothing images with 10 categories.
+
+---
+
+# 25. Final Result
+
+| Model                  | Accuracy |
+| ---------------------- | -------- |
+| CNN Fashion Classifier | ~91%     |
+
+The CNN successfully classified fashion clothing images into different categories.

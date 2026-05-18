@@ -1,0 +1,587 @@
+# Boston Housing Price Prediction using Deep Neural Network (Linear Regression)
+
+The uploaded notebook contains implementation of Boston House Price Prediction using TensorFlow/Keras Deep Neural Network. 
+
+---
+
+# 1. Problem Statement
+
+We want to predict the **house price (`medv`)** using different house features like:
+
+* crime rate (`crim`)
+* number of rooms (`rm`)
+* tax rate (`tax`)
+* distance from employment centers (`dis`)
+* etc.
+
+This is a **Regression Problem** because the output is a continuous numeric value.
+
+---
+
+# 2. What is Linear Regression?
+
+Linear Regression tries to find a relationship between:
+
+* Input Features → (X)
+* Output → (Y)
+
+Basic equation:
+
+y = w_1x_1 + w_2x_2 + w_3x_3 + \cdots + b
+
+Where:
+
+* (x_1, x_2) = input features
+* (w_1, w_2) = weights
+* (b) = bias
+* (y) = predicted output
+
+The model learns the best values of weights and bias.
+
+---
+
+# 3. Why Deep Neural Network for Regression?
+
+Instead of simple linear regression, we use a **Deep Neural Network (DNN)**.
+
+A DNN can learn:
+
+* complex relationships
+* non-linear patterns
+* feature interactions
+
+Architecture:
+
+```text
+Input Layer → Hidden Layer → Hidden Layer → Output Layer
+```
+
+For regression:
+
+* Hidden layers usually use **ReLU**
+* Output layer uses **Linear Activation**
+
+---
+
+# 4. Important Theory You Must Know
+
+---
+
+## A. Features and Target
+
+In your dataset:
+
+```python
+x = df.iloc[:,:-1]
+y = df.iloc[:,-1]
+```
+
+* `x` → all columns except last column
+* `y` → last column (`medv` house price)
+
+---
+
+## B. Train-Test Split
+
+```python
+train_test_split(x,y,test_size=0.2,random_state=40)
+```
+
+80% data → training
+
+20% data → testing
+
+Purpose:
+
+* Train model on training data
+* Evaluate on unseen test data
+
+---
+
+## C. Feature Scaling
+
+Neural networks work better when data is normalized.
+
+Usually we use:
+
+```python
+StandardScaler()
+```
+
+Formula:
+
+genui{"math_block_widget_always_prefetch_v2":{"content":"z = \frac{x-\mu}{\sigma}"}}
+
+Where:
+
+* (\mu) = mean
+* (\sigma) = standard deviation
+
+This converts data to similar scale.
+
+---
+
+## D. Neural Network Layers
+
+Example:
+
+```python
+Dense(64, activation='relu')
+```
+
+Means:
+
+* 64 neurons
+* ReLU activation function
+
+---
+
+## E. Activation Function
+
+Most common:
+
+### ReLU
+
+f(x)=\max(0,x)
+
+Purpose:
+
+* introduces non-linearity
+* helps deep learning learn complex patterns
+
+---
+
+## F. Loss Function
+
+For regression:
+
+### Mean Squared Error (MSE)
+
+MSE = \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
+
+* (y_i) = actual value
+* (\hat{y}_i) = predicted value
+
+Lower MSE = better model
+
+---
+
+## G. Optimizer
+
+Usually:
+
+```python
+optimizer='adam'
+```
+
+Adam optimizer updates weights using gradient descent.
+
+---
+
+# 5. Complete Code with Explanation
+
+---
+
+# Step 1: Import Libraries
+
+```python
+import numpy as np
+import pandas as pd
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+import tensorflow as tf
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+```
+
+### Explanation
+
+| Library          | Purpose              |
+| ---------------- | -------------------- |
+| numpy            | numerical operations |
+| pandas           | dataset handling     |
+| train_test_split | split dataset        |
+| StandardScaler   | normalize data       |
+| tensorflow       | deep learning        |
+
+---
+
+# Step 2: Load Dataset
+
+```python
+df = pd.read_csv("BostonHousing.csv")
+```
+
+Loads dataset into dataframe.
+
+---
+
+# Step 3: Separate Features and Target
+
+```python
+x = df.iloc[:,:-1]
+y = df.iloc[:,-1]
+```
+
+### Explanation
+
+* `x` = input columns
+* `y` = target house price
+
+---
+
+# Step 4: Train-Test Split
+
+```python
+x_train,x_test,y_train,y_test = train_test_split(
+    x,y,test_size=0.2,random_state=40
+)
+```
+
+### Explanation
+
+* 80% training
+* 20% testing
+
+---
+
+# Step 5: Feature Scaling
+
+```python
+scaler = StandardScaler()
+
+x_train = scaler.fit_transform(x_train)
+x_test = scaler.transform(x_test)
+```
+
+### Why Important?
+
+Neural networks train faster when data is scaled.
+
+---
+
+# Step 6: Build Deep Neural Network
+
+```python
+model = Sequential([
+    Dense(64, activation='relu', input_shape=(13,)),
+    Dense(32, activation='relu'),
+    Dense(1)
+])
+```
+
+---
+
+## Explanation of Architecture
+
+### Layer 1
+
+```python
+Dense(64, activation='relu')
+```
+
+* 64 neurons
+* learns patterns from 13 features
+
+### Layer 2
+
+```python
+Dense(32, activation='relu')
+```
+
+* deeper feature learning
+
+### Output Layer
+
+```python
+Dense(1)
+```
+
+* predicts one numeric value
+* no activation because regression output is continuous
+
+---
+
+# Step 7: Compile Model
+
+```python
+model.compile(
+    optimizer='adam',
+    loss='mse',
+    metrics=['mae']
+)
+```
+
+### Explanation
+
+| Parameter | Meaning             |
+| --------- | ------------------- |
+| adam      | optimizer           |
+| mse       | loss function       |
+| mae       | Mean Absolute Error |
+
+---
+
+# Step 8: Train Model
+
+```python
+history = model.fit(
+    x_train,
+    y_train,
+    epochs=100,
+    batch_size=32,
+    validation_split=0.2
+)
+```
+
+---
+
+## Important Terms
+
+### Epoch
+
+1 complete pass through dataset.
+
+### Batch Size
+
+Data processed at one time.
+
+Example:
+
+* batch_size=32
+* processes 32 samples together
+
+---
+
+# Step 9: Evaluate Model
+
+```python
+loss, mae = model.evaluate(x_test, y_test)
+
+print("Loss:", loss)
+print("MAE:", mae)
+```
+
+### MAE Formula
+
+MAE = \frac{1}{n}\sum_{i=1}^{n}|y_i-\hat{y}_i|
+
+Lower MAE = better predictions.
+
+---
+
+# Step 10: Predict House Prices
+
+```python
+predictions = model.predict(x_test)
+
+print(predictions[:5])
+```
+
+Model predicts house prices.
+
+---
+
+# 6. Flow of Entire Program
+
+```text
+Load Dataset
+      ↓
+Split Features & Target
+      ↓
+Train-Test Split
+      ↓
+Feature Scaling
+      ↓
+Build Neural Network
+      ↓
+Compile Model
+      ↓
+Train Model
+      ↓
+Evaluate Model
+      ↓
+Predict Prices
+```
+
+---
+
+# 7. Why Scaling is Necessary?
+
+Suppose:
+
+* `tax` values are around 700
+* `rm` values are around 6
+
+Large-scale features dominate training.
+
+Scaling makes all features comparable.
+
+---
+
+# 8. Why Use ReLU?
+
+Advantages:
+
+* Fast computation
+* Avoids vanishing gradient
+* Works well in deep networks
+
+Graph:
+
+f(x)=\max(0,x)
+
+---
+
+# 9. Why Output Layer Has 1 Neuron?
+
+Because we predict:
+
+* one numeric value
+* house price
+
+So:
+
+```python
+Dense(1)
+```
+
+---
+
+# 10. Difference Between Linear Regression and DNN Regression
+
+| Linear Regression              | Deep Neural Network  |
+| ------------------------------ | -------------------- |
+| Simple relationship            | Complex relationship |
+| One equation                   | Multiple layers      |
+| Less powerful                  | More powerful        |
+| Fast                           | Slower               |
+| Less accurate for complex data | Better accuracy      |
+
+---
+
+# 11. Expected Output
+
+You may get:
+
+```text
+Loss: 18.5
+MAE: 2.8
+```
+
+Meaning:
+
+Average prediction error ≈ 2.8 price units.
+
+---
+
+# 12. Key Interview Questions
+
+---
+
+## Q1. Why use StandardScaler?
+
+To normalize features and improve neural network training.
+
+---
+
+## Q2. Why use ReLU?
+
+To introduce non-linearity and faster learning.
+
+---
+
+## Q3. Why MSE for regression?
+
+Because it penalizes large errors strongly.
+
+---
+
+## Q4. Why no activation in output layer?
+
+Regression outputs continuous values.
+
+---
+
+# 13. Final Clean Code
+
+```python
+import numpy as np
+import pandas as pd
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+import tensorflow as tf
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+
+# Load dataset
+df = pd.read_csv("BostonHousing.csv")
+
+# Features and target
+x = df.iloc[:,:-1]
+y = df.iloc[:,-1]
+
+# Train-test split
+x_train,x_test,y_train,y_test = train_test_split(
+    x,y,test_size=0.2,random_state=40
+)
+
+# Feature scaling
+scaler = StandardScaler()
+
+x_train = scaler.fit_transform(x_train)
+x_test = scaler.transform(x_test)
+
+# Build model
+model = Sequential([
+    Dense(64, activation='relu', input_shape=(13,)),
+    Dense(32, activation='relu'),
+    Dense(1)
+])
+
+# Compile model
+model.compile(
+    optimizer='adam',
+    loss='mse',
+    metrics=['mae']
+)
+
+# Train model
+history = model.fit(
+    x_train,
+    y_train,
+    epochs=100,
+    batch_size=32,
+    validation_split=0.2
+)
+
+# Evaluate model
+loss, mae = model.evaluate(x_test, y_test)
+
+print("Loss:", loss)
+print("MAE:", mae)
+
+# Predictions
+predictions = model.predict(x_test)
+
+print(predictions[:5])
+```
+
+---
+
+# 14. What You Should Learn Next
+
+After understanding this:
+
+1. Gradient Descent
+2. Backpropagation
+3. Overfitting
+4. Dropout Layer
+5. Early Stopping
+6. Evaluation Metrics
+7. Hyperparameter Tuning
+8. ANN vs CNN vs RNN

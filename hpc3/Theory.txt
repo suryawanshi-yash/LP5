@@ -1,0 +1,417 @@
+# Parallel Reduction using OpenMP (Min, Max, Sum, Average)
+
+# 1. Aim
+
+To implement:
+
+* Minimum operation
+* Maximum operation
+* Sum operation
+* Average operation
+
+using **Parallel Reduction** in OpenMP.
+
+---
+
+# 2. Theory
+
+In parallel programming, multiple threads execute simultaneously.
+
+When several threads work on shared data, combining partial results into one final result is called:
+
+# Reduction
+
+Reduction operations are commonly used for:
+
+* Sum
+* Minimum
+* Maximum
+* Average
+* Product
+
+---
+
+# 3. What is OpenMP Reduction?
+
+OpenMP provides a special clause:
+
+```cpp id="y4h9b7"
+reduction(operator:variable)
+```
+
+This allows:
+
+1. Each thread to create its own private copy
+2. Perform operations independently
+3. Combine results automatically at the end
+
+---
+
+# 4. Syntax of Reduction
+
+```cpp id="4wdt0u"
+#pragma omp parallel for reduction(+:sum)
+```
+
+Here:
+
+* `+` → reduction operator
+* `sum` → shared variable
+
+Each thread calculates partial sum.
+
+Finally, OpenMP combines all partial sums.
+
+---
+
+# 5. Reduction Operators
+
+| Operator | Purpose |
+| -------- | ------- |
+| `+`      | Sum     |
+| `*`      | Product |
+| `min`    | Minimum |
+| `max`    | Maximum |
+
+---
+
+# 6. Explanation of Program
+
+---
+
+# Header Files
+
+```cpp id="pxv7ii"
+#include <iostream>
+#include <vector>
+#include <omp.h>
+```
+
+* `iostream` → input/output
+* `vector` → dynamic array
+* `omp.h` → OpenMP functions
+
+---
+
+# Reduction Class
+
+```cpp id="4i3gj8"
+class Reduction
+```
+
+Stores array and performs operations.
+
+---
+
+# Constructor
+
+```cpp id="aqvg81"
+Reduction(vector<int> a)
+```
+
+Initializes vector.
+
+---
+
+# Input Array
+
+```cpp id="q2z07n"
+vector<int> arr = {10,20,30,40,50};
+```
+
+Array elements:
+
+```text id="mz36wk"
+10 20 30 40 50
+```
+
+---
+
+# 7. Parallel Sum
+
+## Code
+
+```cpp id="k9smtx"
+#pragma omp parallel for reduction(+:sum)
+for(int i = 0; i < n; i++) {
+    sum += arr[i];
+}
+```
+
+---
+
+## Working
+
+Suppose 2 threads are used.
+
+### Thread 1
+
+```text id="86l5wb"
+10 + 20 + 30 = 60
+```
+
+### Thread 2
+
+```text id="7f4ohk"
+40 + 50 = 90
+```
+
+Final Reduction:
+
+```text id="1c3p5r"
+60 + 90 = 150
+```
+
+---
+
+# 8. Parallel Minimum
+
+## Code
+
+```cpp id="3f9vvt"
+#pragma omp parallel for reduction(min:minVal)
+```
+
+Each thread finds local minimum.
+
+Then OpenMP combines them.
+
+---
+
+## Example
+
+Array:
+
+```text id="3r8vup"
+10 20 30 40 50
+```
+
+Minimum:
+
+```text id="7y8t8u"
+10
+```
+
+---
+
+# 9. Parallel Maximum
+
+## Code
+
+```cpp id="uvn5kl"
+#pragma omp parallel for reduction(max:maxVal)
+```
+
+Each thread calculates local maximum.
+
+OpenMP combines final maximum.
+
+---
+
+## Example
+
+Maximum:
+
+```text id="71vh7m"
+50
+```
+
+---
+
+# 10. Average Calculation
+
+Formula:
+
+\text{Average} = \frac{\text{Sum}}{n}
+
+For given array:
+
+\frac{150}{5} = 30
+
+---
+
+# 11. Dry Run
+
+Array:
+
+```text id="rbm9g0"
+10 20 30 40 50
+```
+
+---
+
+## Sum
+
+```text id="cq7q3q"
+10 + 20 + 30 + 40 + 50 = 150
+```
+
+---
+
+## Minimum
+
+```text id="nng8o9"
+10
+```
+
+---
+
+## Maximum
+
+```text id="h4f4j0"
+50
+```
+
+---
+
+## Average
+
+```text id="xy2m40"
+150 / 5 = 30
+```
+
+---
+
+# 12. Complete Output
+
+```text id="4v42os"
+Sum = 150
+Minimum = 10
+Maximum = 50
+Average = 30
+```
+
+---
+
+# 13. Time Complexity
+
+| Operation | Complexity |
+| --------- | ---------- |
+| Sum       | O(n)       |
+| Min       | O(n)       |
+| Max       | O(n)       |
+| Average   | O(n)       |
+
+Parallel execution reduces actual running time.
+
+---
+
+# 14. Advantages of Parallel Reduction
+
+## Faster Computation
+
+Large arrays processed quickly.
+
+## Efficient CPU Utilization
+
+Uses multiple cores simultaneously.
+
+## Easy Parallelization
+
+OpenMP reduction syntax is simple.
+
+---
+
+# 15. Applications
+
+Parallel reduction is used in:
+
+* Big Data Analytics
+* Scientific Computing
+* Machine Learning
+* Image Processing
+* GPU Programming
+
+---
+
+# 16. Why Reduction is Better than Critical Section?
+
+## Using Critical
+
+```cpp id="d6zywv"
+#pragma omp critical
+```
+
+Threads wait for each other.
+
+This reduces performance.
+
+---
+
+## Using Reduction
+
+Each thread works independently.
+
+Results are combined automatically.
+
+Faster and more efficient.
+
+---
+
+# 17. Compilation Command
+
+Compile with OpenMP support:
+
+```bash id="5fq8cw"
+g++ filename.cpp -fopenmp
+```
+
+Run:
+
+```bash id="yo3f09"
+./a.out
+```
+
+---
+
+# 18. Viva Questions and Answers
+
+## Q1. What is reduction in OpenMP?
+
+Reduction combines partial results from multiple threads into one final result.
+
+---
+
+## Q2. Why is reduction used?
+
+To avoid race conditions while performing parallel operations.
+
+---
+
+## Q3. What is race condition?
+
+When multiple threads access shared data simultaneously causing incorrect results.
+
+---
+
+## Q4. Difference between reduction and critical?
+
+| Reduction             | Critical               |
+| --------------------- | ---------------------- |
+| Faster                | Slower                 |
+| Automatic combination | Manual synchronization |
+| Better performance    | More overhead          |
+
+---
+
+## Q5. Which operations support reduction?
+
+* Sum
+* Product
+* Min
+* Max
+
+---
+
+# 19. Conclusion
+
+This practical demonstrates implementation of:
+
+* Parallel Sum
+* Parallel Minimum
+* Parallel Maximum
+* Parallel Average
+
+using OpenMP reduction.
+
+Reduction improves performance by allowing threads to compute independently and combine results efficiently.

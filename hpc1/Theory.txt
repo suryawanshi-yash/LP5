@@ -1,0 +1,483 @@
+# Parallel BFS and DFS using OpenMP — Theory and Explanation
+
+## 1. Introduction
+
+Graphs are one of the most important data structures in computer science.
+A graph consists of:
+
+* **Vertices (nodes)** → Represent objects
+* **Edges** → Represent connections between objects
+
+Traversal means visiting all nodes of a graph.
+
+Two important graph traversal algorithms are:
+
+1. **Breadth First Search (BFS)**
+2. **Depth First Search (DFS)**
+
+In this practical, these algorithms are implemented using **OpenMP** to achieve **parallel execution**.
+
+---
+
+# 2. What is OpenMP?
+
+OpenMP is an API used for **parallel programming** in C/C++ and Fortran.
+
+It allows multiple threads to execute parts of a program simultaneously.
+
+### Advantages
+
+* Faster execution
+* Better CPU utilization
+* Easy parallelization using compiler directives
+
+### Example Directive
+
+```cpp
+#pragma omp parallel for
+```
+
+This divides loop iterations among multiple threads.
+
+---
+
+# 3. Breadth First Search (BFS)
+
+## Concept
+
+BFS visits nodes **level by level**.
+
+It uses a **Queue (FIFO)** data structure.
+
+### Working
+
+1. Start from source node
+2. Visit all immediate neighbors
+3. Then visit neighbors of those neighbors
+4. Continue until all nodes are visited
+
+---
+
+## BFS Example
+
+Consider the graph:
+
+```text
+        0
+      /   \
+     1     2
+     |     |
+     3     4
+      \   /
+        5
+```
+
+### BFS Traversal from Node 0
+
+```text
+0 → 1 → 2 → 3 → 4 → 5
+```
+
+---
+
+## BFS Steps
+
+| Step          | Queue | Visited Node |
+| ------------- | ----- | ------------ |
+| Start         | 0     | 0            |
+| Add neighbors | 1,2   | 1            |
+| Continue      | 2,3   | 2            |
+| Continue      | 3,4   | 3            |
+| Continue      | 4,5   | 4            |
+| End           | 5     | 5            |
+
+---
+
+# 4. Parallel BFS using OpenMP
+
+In normal BFS, neighbors are processed one by one.
+
+In **Parallel BFS**, neighbors of a node are processed simultaneously using multiple threads.
+
+### Code Portion
+
+```cpp
+#pragma omp parallel for
+for(int i=0;i<adj[node].size();i++)
+```
+
+This parallelizes neighbor traversal.
+
+---
+
+## Why `critical` Section is Needed?
+
+Multiple threads may try to:
+
+* modify `visited[]`
+* push elements into queue simultaneously
+
+This can create race conditions.
+
+So:
+
+```cpp
+#pragma omp critical
+```
+
+ensures only one thread accesses the shared resource at a time.
+
+---
+
+# 5. Depth First Search (DFS)
+
+## Concept
+
+DFS explores as deep as possible before backtracking.
+
+It uses a **Stack (LIFO)** data structure.
+
+---
+
+## DFS Example
+
+Using the same graph:
+
+```text
+        0
+      /   \
+     1     2
+     |     |
+     3     4
+      \   /
+        5
+```
+
+### DFS Traversal from Node 0
+
+Possible traversal:
+
+```text
+0 → 2 → 4 → 5 → 3 → 1
+```
+
+(Traversal order may vary)
+
+---
+
+# 6. Parallel DFS using OpenMP
+
+In Parallel DFS:
+
+* Neighbor nodes are explored simultaneously
+* Threads work on different adjacent nodes
+
+### Parallel Loop
+
+```cpp
+#pragma omp parallel for
+```
+
+Each thread processes different neighbors.
+
+---
+
+# 7. Explanation of Your Program
+
+---
+
+# Graph Class
+
+```cpp
+class Graph
+```
+
+Stores:
+
+* Number of vertices
+* Adjacency list
+
+---
+
+# Adjacency List
+
+```cpp
+vector<vector<int>> adj;
+```
+
+Stores graph connections.
+
+Example:
+
+```text
+0 → 1,2
+1 → 0,3
+2 → 0,4
+```
+
+---
+
+# addEdge()
+
+```cpp
+void addEdge(int a, int b)
+```
+
+Creates undirected edge between nodes.
+
+```cpp
+adj[a].push_back(b);
+adj[b].push_back(a);
+```
+
+---
+
+# parallelBfs()
+
+### Steps
+
+1. Create queue
+2. Mark start node visited
+3. Push start node
+4. Pop node from queue
+5. Process neighbors in parallel
+6. Add unvisited neighbors
+
+---
+
+# parallelDfs()
+
+### Steps
+
+1. Create stack
+2. Push start node
+3. Pop node
+4. Process neighbors in parallel
+5. Push unvisited neighbors
+
+---
+
+# 8. Dry Run of BFS
+
+Starting node = 0
+
+### Initial
+
+```text
+Queue = [0]
+Visited = {0}
+```
+
+---
+
+### Remove 0
+
+Neighbors:
+
+* 1
+* 2
+
+Both processed in parallel.
+
+```text
+Queue = [1,2]
+```
+
+---
+
+### Remove 1
+
+Neighbor:
+
+* 3
+
+```text
+Queue = [2,3]
+```
+
+---
+
+### Remove 2
+
+Neighbor:
+
+* 4
+
+```text
+Queue = [3,4]
+```
+
+Continue similarly.
+
+---
+
+# 9. Dry Run of DFS
+
+### Initial
+
+```text
+Stack = [0]
+```
+
+---
+
+### Pop 0
+
+Push neighbors:
+
+* 1
+* 2
+
+```text
+Stack = [1,2]
+```
+
+---
+
+### Pop 2
+
+Push neighbor:
+
+* 4
+
+```text
+Stack = [1,4]
+```
+
+Continue similarly.
+
+---
+
+# 10. Time Complexity
+
+| Algorithm | Complexity |
+| --------- | ---------- |
+| BFS       | O(V + E)   |
+| DFS       | O(V + E)   |
+
+Where:
+
+* V = Vertices
+* E = Edges
+
+Parallel execution reduces practical execution time.
+
+---
+
+# 11. Advantages of Parallel BFS and DFS
+
+## Faster Traversal
+
+Multiple nodes processed simultaneously.
+
+## Better CPU Utilization
+
+Uses multicore processors efficiently.
+
+## Suitable for Large Graphs
+
+Useful in:
+
+* Social networks
+* Web crawling
+* AI search
+* Network routing
+
+---
+
+# 12. Limitations
+
+## Synchronization Overhead
+
+`critical` sections slow execution slightly.
+
+## Race Conditions
+
+Need careful handling of shared data.
+
+## DFS Parallelization is Difficult
+
+Because DFS is naturally sequential.
+
+---
+
+# 13. Compilation Command
+
+To compile with OpenMP:
+
+```bash
+g++ filename.cpp -fopenmp
+```
+
+Run:
+
+```bash
+./a.out
+```
+
+---
+
+# 14. Expected Output
+
+```text
+parallel Bfs using openmp
+0->1->2->3->4->5->
+
+parallel dfs using openmp
+0->2->4->5->3->1->
+```
+
+(Note: DFS order may change due to parallel execution.)
+
+---
+
+# 15. Viva Questions and Answers
+
+## Q1. What is OpenMP?
+
+OpenMP is an API for parallel programming in C/C++.
+
+---
+
+## Q2. Difference between BFS and DFS?
+
+| BFS                  | DFS                                 |
+| -------------------- | ----------------------------------- |
+| Uses Queue           | Uses Stack                          |
+| Level-wise traversal | Depth-wise traversal                |
+| Finds shortest path  | Good for recursion/tree exploration |
+
+---
+
+## Q3. Why use `critical` section?
+
+To avoid race conditions while accessing shared resources.
+
+---
+
+## Q4. What is race condition?
+
+When multiple threads modify shared data simultaneously causing incorrect results.
+
+---
+
+## Q5. What is adjacency list?
+
+A memory-efficient graph representation storing neighbors of each node.
+
+---
+
+# 16. Conclusion
+
+This practical demonstrates implementation of:
+
+* Parallel BFS
+* Parallel DFS
+
+using:
+
+* OpenMP
+* Multithreading
+* Graph traversal techniques
+
+Parallel graph traversal improves performance on multicore systems and is widely used in real-world applications like networking, AI, and big data processing.

@@ -1,0 +1,736 @@
+# Recurrent Neural Network (RNN) using Google Stock Price Dataset
+
+The uploaded notebook implements a **Recurrent Neural Network (RNN)** using **LSTM (Long Short-Term Memory)** to perform **time series analysis and stock price prediction** on Google stock prices. 
+
+---
+
+# 1. What is RNN?
+
+RNN stands for **Recurrent Neural Network**.
+
+It is a deep learning model specially designed for:
+
+* sequential data
+* time series prediction
+* stock market forecasting
+* speech recognition
+* natural language processing
+
+RNN remembers previous information using loops.
+
+---
+
+# 2. Why Use LSTM?
+
+Normal RNN has a problem called:
+
+```text
+Vanishing Gradient Problem
+```
+
+LSTM solves this problem by using:
+
+* memory cells
+* forget gates
+* input gates
+* output gates
+
+LSTM can remember long-term dependencies.
+
+---
+
+# 3. Dataset Used
+
+Dataset:
+
+```text
+GOOGL.csv
+```
+
+Contains Google stock market data:
+
+| Column    | Description             |
+| --------- | ----------------------- |
+| Date      | Trading date            |
+| Open      | Opening stock price     |
+| High      | Highest price           |
+| Low       | Lowest price            |
+| Close     | Closing price           |
+| Adj Close | Adjusted closing price  |
+| Volume    | Number of shares traded |
+
+Dataset contains:
+
+```text
+4431 rows × 7 columns
+```
+
+
+
+---
+
+# 4. Import Libraries
+
+```python
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+```
+
+Used for:
+
+* data handling
+* numerical operations
+* visualization
+
+---
+
+# 5. Import Deep Learning Libraries
+
+```python
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.layers import Dropout
+from tensorflow.keras.layers import LSTM
+```
+
+---
+
+# Layer Purpose
+
+| Layer   | Purpose             |
+| ------- | ------------------- |
+| LSTM    | learn time patterns |
+| Dropout | prevent overfitting |
+| Dense   | output prediction   |
+
+---
+
+# 6. Import MinMaxScaler
+
+```python
+from sklearn.preprocessing import MinMaxScaler
+```
+
+Used for normalization.
+
+---
+
+# 7. Load Dataset
+
+```python
+df = pd.read_csv('GOOGL.csv')
+df
+```
+
+Displays stock price dataset. 
+
+---
+
+# First Five Records
+
+```python
+df.head()
+```
+
+Example output:
+
+| Date       | Open  |
+| ---------- | ----- |
+| 2004-08-19 | 50.05 |
+| 2004-08-20 | 50.55 |
+| 2004-08-23 | 55.43 |
+
+
+
+---
+
+# Last Five Records
+
+```python
+df.tail()
+```
+
+Example output:
+
+| Date       | Open    |
+| ---------- | ------- |
+| 2022-03-18 | 2668.48 |
+| 2022-03-24 | 2784.00 |
+
+
+
+---
+
+# 8. Dataset Shape
+
+```python
+df.shape
+```
+
+Output:
+
+```text
+(4431, 7)
+```
+
+Meaning:
+
+* 4431 rows
+* 7 columns
+
+
+
+---
+
+# 9. Select Training Data
+
+```python
+training_Set = df.iloc[:,1:2].values
+```
+
+This selects:
+
+```text
+Open stock price column
+```
+
+---
+
+# 10. Normalize Dataset
+
+Stock prices vary greatly.
+
+Normalization scales values between:
+
+```text
+0 and 1
+```
+
+Code:
+
+```python
+scaler = MinMaxScaler(feature_range=(0,1))
+
+training_set_scaled = scaler.fit_transform(training_Set)
+```
+
+Normalization formula:
+
+x_{scaled}=\frac{x-x_{min}}{x_{max}-x_{min}}
+
+Benefits:
+
+* faster training
+* stable learning
+* better convergence
+
+---
+
+# 11. Create Time Series Data
+
+```python
+x_train = []
+y_train = []
+
+for i in range(60,len(training_set_scaled)):
+    x_train.append(training_set_scaled[i-60:i,0])
+    y_train.append(training_set_scaled[i,0])
+```
+
+---
+
+# Explanation
+
+Model uses:
+
+```text
+Previous 60 days
+```
+
+to predict:
+
+```text
+Next day stock price
+```
+
+---
+
+# Time Series Window
+
+```text
+Day 1 → Day 60  → Predict Day 61
+Day 2 → Day 61  → Predict Day 62
+```
+
+---
+
+# 12. Convert to NumPy Arrays
+
+```python
+x_train = np.array(x_train)
+y_train = np.array(y_train)
+```
+
+---
+
+# 13. Reshape Data for RNN
+
+RNN expects 3D input.
+
+```python
+x_train = np.reshape(
+    x_train,
+    (x_train.shape[0],x_train.shape[1],1)
+)
+```
+
+Shape meaning:
+
+```text
+(samples, time_steps, features)
+```
+
+---
+
+# Example Shape
+
+```text
+(4371, 60, 1)
+```
+
+Meaning:
+
+* 4371 samples
+* 60 time steps
+* 1 feature
+
+---
+
+# 14. Build RNN Model
+
+```python
+model = Sequential()
+```
+
+Creates deep learning model.
+
+---
+
+# 15. Add First LSTM Layer
+
+```python
+model.add(
+    LSTM(
+        units=50,
+        return_sequences=True,
+        input_shape = (x_train.shape[1],1)
+    )
+)
+```
+
+---
+
+# Parameter Explanation
+
+| Parameter             | Meaning           |
+| --------------------- | ----------------- |
+| units=50              | number of neurons |
+| return_sequences=True | returns sequence  |
+| input_shape           | input dimensions  |
+
+---
+
+# LSTM Working Concept
+
+LSTM remembers previous information using memory cells.
+
+Basic hidden state formula:
+
+h_t=f(Wx_t+Uh_{t-1}+b)
+
+Where:
+
+* (x_t) = current input
+* (h_{t-1}) = previous memory
+* (W,U) = weights
+
+---
+
+# 16. Add Dropout Layer
+
+```python
+model.add(Dropout(0.2))
+```
+
+Dropout randomly removes neurons during training.
+
+Purpose:
+
+* prevent overfitting
+* improve generalization
+
+---
+
+# 17. Add Second LSTM Layer
+
+```python
+model.add(
+    LSTM(
+        units=50,
+        return_sequences=False
+    )
+)
+```
+
+---
+
+# Difference
+
+| Setting | Meaning              |
+| ------- | -------------------- |
+| True    | returns sequences    |
+| False   | returns final output |
+
+---
+
+# 18. Add Second Dropout
+
+```python
+model.add(Dropout(0.2))
+```
+
+Again reduces overfitting.
+
+---
+
+# 19. Output Layer
+
+```python
+model.add(Dense(units=1))
+```
+
+Why 1 neuron?
+
+Because model predicts:
+
+```text
+single stock price
+```
+
+---
+
+# 20. Compile Model
+
+```python
+model.compile(
+    optimizer='adam',
+    loss='mean_squared_error'
+)
+```
+
+---
+
+# Explanation
+
+| Parameter          | Meaning         |
+| ------------------ | --------------- |
+| adam               | optimizer       |
+| mean_squared_error | regression loss |
+
+---
+
+# Mean Squared Error Formula
+
+MSE=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
+
+Where:
+
+* (y_i) = actual value
+* (\hat{y}_i) = predicted value
+
+---
+
+# 21. Train Model
+
+```python
+model.fit(
+    x_train,
+    y_train,
+    epochs=20,
+    batch_size=32
+)
+```
+
+Training output showed decreasing loss values. 
+
+Example:
+
+| Epoch | Loss   |
+| ----- | ------ |
+| 1     | 0.0043 |
+| 20    | 0.0004 |
+
+---
+
+# 22. Predict Stock Prices
+
+```python
+predicted_stock_pprice = model.predict(x_train)
+```
+
+Model predicts scaled stock prices.
+
+---
+
+# 23. Convert Back to Original Prices
+
+```python
+predicted_stock_price = scaler.inverse_transform(predicted_stock_pprice)
+```
+
+Transforms normalized values back to actual prices.
+
+---
+
+# 24. Display Predicted Values
+
+```python
+predicted_stock_pprice
+```
+
+Example output:
+
+```text
+array([[0.0124898 ],
+       [0.01219738],
+       ...
+       [0.91349405]])
+```
+
+
+
+---
+
+# 25. Plot Actual vs Predicted Prices
+
+```python
+plt.plot(training_Set,color='red',label='Actual Price')
+
+plt.plot(
+    predicted_stock_price,
+    color='blue',
+    label='Predicted Price'
+)
+
+plt.title('Google Stock Price Prediction')
+plt.xlabel('Time')
+plt.ylabel('Google Stock Price')
+plt.legend()
+plt.show()
+```
+
+---
+
+# Expected Graph
+
+* Red line → Actual stock price
+* Blue line → Predicted stock price
+
+If both lines are close:
+
+```text
+Model prediction is good
+```
+
+---
+
+# 26. Complete RNN Code
+
+```python
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.layers import Dropout
+from tensorflow.keras.layers import LSTM
+
+from sklearn.preprocessing import MinMaxScaler
+
+# Load dataset
+df = pd.read_csv('GOOGL.csv')
+
+# Select Open price
+training_Set = df.iloc[:,1:2].values
+
+# Normalize data
+scaler = MinMaxScaler(feature_range=(0,1))
+training_set_scaled = scaler.fit_transform(training_Set)
+
+# Create training data
+x_train = []
+y_train = []
+
+for i in range(60,len(training_set_scaled)):
+    x_train.append(training_set_scaled[i-60:i,0])
+    y_train.append(training_set_scaled[i,0])
+
+# Convert to array
+x_train = np.array(x_train)
+y_train = np.array(y_train)
+
+# Reshape dataset
+x_train = np.reshape(
+    x_train,
+    (x_train.shape[0],x_train.shape[1],1)
+)
+
+# Build model
+model = Sequential()
+
+# First LSTM layer
+model.add(
+    LSTM(
+        units=50,
+        return_sequences=True,
+        input_shape=(x_train.shape[1],1)
+    )
+)
+
+# Dropout
+model.add(Dropout(0.2))
+
+# Second LSTM layer
+model.add(
+    LSTM(
+        units=50,
+        return_sequences=False
+    )
+)
+
+# Dropout
+model.add(Dropout(0.2))
+
+# Output layer
+model.add(Dense(units=1))
+
+# Compile model
+model.compile(
+    optimizer='adam',
+    loss='mean_squared_error'
+)
+
+# Train model
+model.fit(
+    x_train,
+    y_train,
+    epochs=20,
+    batch_size=32
+)
+
+# Prediction
+predicted_stock_pprice = model.predict(x_train)
+
+# Convert back to original values
+predicted_stock_price = scaler.inverse_transform(
+    predicted_stock_pprice
+)
+
+# Plot results
+plt.plot(
+    training_Set,
+    color='red',
+    label='Actual Price'
+)
+
+plt.plot(
+    predicted_stock_price,
+    color='blue',
+    label='Predicted Price'
+)
+
+plt.title('Google Stock Price Prediction')
+plt.xlabel('Time')
+plt.ylabel('Google Stock Price')
+plt.legend()
+plt.show()
+```
+
+---
+
+# 27. Advantages of RNN/LSTM
+
+1. Handles sequential data
+2. Remembers previous information
+3. Good for time series forecasting
+4. Suitable for stock prediction
+5. Captures long-term dependencies
+
+---
+
+# 28. Applications of RNN
+
+* Stock market prediction
+* Weather forecasting
+* Speech recognition
+* Language translation
+* Chatbots
+* NLP tasks
+
+---
+
+# 29. Important Viva Questions
+
+---
+
+## Q1. What is RNN?
+
+Neural network designed for sequential data.
+
+---
+
+## Q2. Why use LSTM instead of simple RNN?
+
+LSTM solves vanishing gradient problem.
+
+---
+
+## Q3. What is Dropout?
+
+Technique to reduce overfitting.
+
+---
+
+## Q4. Why normalize data?
+
+To improve model training performance.
+
+---
+
+## Q5. Why use 60 time steps?
+
+To learn previous stock market trends.
+
+---
+
+## Q6. What loss function is used?
+
+Mean Squared Error (MSE).
+
+---
+
+## Q7. Why Dense(units=1)?
+
+Because model predicts one stock price.
+
+---
+
+# 30. Final Result
+
+| Model                           | Result                             |
+| ------------------------------- | ---------------------------------- |
+| RNN-LSTM Google Stock Predictor | Successfully predicts stock prices |
+
+The RNN model successfully learned stock market patterns and predicted Google stock prices using time series analysis.
